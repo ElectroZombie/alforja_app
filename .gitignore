@@ -31,6 +31,9 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Graphify generated map (rebuild with `graphify update .`)
+graphify-out/
+
 # Symbolication related
 app.*.symbols
 
