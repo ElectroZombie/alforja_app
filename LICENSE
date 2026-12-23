@@ -1,0 +1,28 @@
+                                 All Rights Reserved
+
+            Copyright (c) 2026 Eric Michel Villavicencio Reyes
+
+This software, "Alforja" (pubspec name `alforja`), including its source code,
+compiled binaries, documentation, and associated assets, is proprietary and
+confidential.
+
+All rights reserved. No part of this software may be used, copied, modified,
+merged, published, distributed, sublicensed, rented, or sold, and no license
+(either express or implied) is granted under any copyright, patent, or other
+intellectual property right of the owner, without the prior written permission
+of the copyright owner.
+
+Redistributions of any portion must retain this notice and may not imply
+endorsement or affiliation with the owner.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE TO THE EXTENT PERMITTED BY LAW.
+
+Third-party dependencies listed in `pubspec.yaml` remain under their own
+open-source licenses; distributing Alforja requires keeping those licenses and
+notices intact per their terms.
