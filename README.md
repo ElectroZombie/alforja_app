@@ -17,5 +17,8 @@ Canonical project documentation has moved to [`docs/`](docs/):
 
 The repository root README is intentionally minimal; full details live in `docs/`.
 
-Author: Eric Michel Villavicencio Reyes. Licensing: all rights reserved — see
+Author: Eric Michel Villavicencio Reyes ([@ElectroZombie](https://github.com/ElectroZombie)).
+Repository: https://github.com/ElectroZombie/alforja_app
+
+Licensing: all rights reserved — see
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#legal--licensing).
