@@ -9,6 +9,9 @@ Accomplished in the 2026-12-23 milestone (see [TODO.md](TODO.md)):
 - Automated tests: `test/calculo_rentabilidad_test.dart` (2 tests, `flutter analyze` clean)
 - Graphify map refreshed after doc/code changes
 
+Accomplished 2026-12-29:
+- Fixed hardcoded `r.nextInt(147)` in `JsonProvider.loadJsons` → now uses `listG.length` with an empty-list guard (removes the `RangeError` crash risk).
+
 ## High
 
 - **Graphify semantic pass** — current map is AST-only (588 nodes / 760 edges, 2026-12-23); docs and images were not semantically extracted. Run a full `/graphify .` pass when depth is wanted.
@@ -17,7 +20,6 @@ Accomplished in the 2026-12-23 milestone (see [TODO.md](TODO.md)):
 ## Medium
 
 - **DB schema hardening** — no FK constraints/cascades/indexes, no `onUpgrade` (version 1), duplicated DDL for Android vs FFI, manual id allocation. Data-migration risk — decide before implementing. See [DB_DESIGN.md](DB_DESIGN.md) and [AUDIT.md](AUDIT.md).
-- **Hardcoded index** — `JsonProvider.loadJsons` uses `r.nextInt(147)`; crashes with `RangeError` if `guayaba_words.json` has ≤147 entries (`lib/frames/login.dart`).
 - **Accessibility** — no contrast/screen-reader pass; several theme color pairs are low-alpha (see [STYLES.md](STYLES.md)).
 - **Dependency classification** — `sqflite_common_ffi` is a `dev_dependency` imported by shipped code; works due to platform gating but fragile for release builds.
 

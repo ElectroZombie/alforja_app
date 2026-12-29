@@ -10,11 +10,12 @@ Tag completed milestones with semantic-version git tags; do not tag the docs-ini
 - [x] Android (`android/`) and Linux (`linux/`) targets, local SQLite persistence
 - [x] 2026-12-10 — ElectroZombie init: canonical `docs/` set, Graphify map, git-ignored generated graph
 - [x] 2026-12-23 — Milestone: `LICENSE` file (all rights reserved), root `README.md` → `docs/` pointer, automated tests for `calculoRentabilidad` + `TripModel` profitability (`test/calculo_rentabilidad_test.dart`, 2 tests pass, `flutter analyze` clean), Graphify map refreshed (588 nodes · 760 edges · 35 communities)
+- [x] 2026-12-29 — Fixed hardcoded `r.nextInt(147)` in `JsonProvider.loadJsons` (uses `listG.length` + empty guard); resolves the `RangeError` crash risk flagged in [AUDIT.md](AUDIT.md)
 
 ## Unaccomplished
 
 - [ ] Run a Graphify semantic pass (docs/images) and keep the map refreshed per commit (currently AST-only)
 - [ ] Visually confirm user-guide flows and theme contrast against the running app
 - [ ] DB schema hardening: FK constraints/indexes, `onUpgrade` migration path, dedup DDL for Android vs FFI (data-migration risk — decide before implementing)
-- [ ] Address remaining high/medium findings in [AUDIT.md](AUDIT.md) (hardcoded `nextInt(147)` index, dependency classification of `sqflite_common_ffi`)
+- [ ] Address remaining high/medium findings in [AUDIT.md](AUDIT.md) (dependency classification of `sqflite_common_ffi`)
 - [ ] Decide on backup/export of local data (currently device-local only)

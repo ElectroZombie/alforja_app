@@ -29,7 +29,7 @@ class JsonProvider extends ChangeNotifier {
 
     listG = List.generate(jsonDataG.length, (i) => jsonDataG[i]['word']);
     listW = List.generate(jsonDataW.length, (i) => jsonDataW[i]['sha_word']);
-    value = listG[r.nextInt(147)];
+    value = listG.isEmpty ? '' : listG[r.nextInt(listG.length)];
   }
 
   static Future<String> _loadJsonG() async {
