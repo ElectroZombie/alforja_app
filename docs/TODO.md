@@ -12,6 +12,7 @@ Tag completed milestones with semantic-version git tags; do not tag the docs-ini
 - [x] 2026-12-23 — Milestone: `LICENSE` file (all rights reserved), root `README.md` → `docs/` pointer, automated tests for `calculoRentabilidad` + `TripModel` profitability (`test/calculo_rentabilidad_test.dart`, 2 tests pass, `flutter analyze` clean), Graphify map refreshed (588 nodes · 760 edges · 35 communities)
 - [x] 2026-12-29 — Fixed hardcoded `r.nextInt(147)` in `JsonProvider.loadJsons` (uses `listG.length` + empty guard); resolves the `RangeError` crash risk flagged in [AUDIT.md](AUDIT.md)
 - [x] 2026-12-29 — Added `test/trip_model_test.dart` (addCompra/addGasto/deleteGasto); suite now 5 tests, `flutter analyze` clean
+- [x] 2026-12-29 — Added CI (`.github/workflows/ci.yml`): `flutter analyze` + `flutter test` on push/PR, Flutter pinned to 3.47.9
 
 ## Unaccomplished
 
