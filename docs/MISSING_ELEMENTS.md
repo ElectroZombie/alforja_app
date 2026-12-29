@@ -11,11 +11,12 @@ Accomplished in the 2026-12-23 milestone (see [TODO.md](TODO.md)):
 
 Accomplished 2026-12-29:
 - Fixed hardcoded `r.nextInt(147)` in `JsonProvider.loadJsons` → now uses `listG.length` with an empty-list guard (removes the `RangeError` crash risk).
+- Added `test/trip_model_test.dart` covering `TripModel.addCompra` / `addGasto` / `deleteGasto` (3 tests; suite now 5 tests, `flutter analyze` clean).
 
 ## High
 
 - **Graphify semantic pass** — current map is AST-only (588 nodes / 760 edges, 2026-12-23); docs and images were not semantically extracted. Run a full `/graphify .` pass when depth is wanted.
-- **Automated tests coverage** — only `calculoRentabilidad` is tested. Next: `TripModel` profitability setters, DB consults via `sqflite_common_ffi`. No CI exists yet.
+- **Automated tests coverage** — `calculoRentabilidad` and `TripModel` (`addCompra`/`addGasto`/`deleteGasto`) are tested. Next: `setCoin1Price`/`setCoin2Price`/`deleteCompra` edge cases (division-by-zero / force-unwrap fragility), DB consults via `sqflite_common_ffi`. No CI exists yet.
 
 ## Medium
 
