@@ -188,7 +188,7 @@ void crearViaje(
     errorDialogWidget("RELLENE TODOS LOS CAMPOS", context);
   } else {
     TripModel trip = TripModel(
-        tripID: (await DB.getLastIDTrip()) + 1,
+        tripID: 0,
         tripName: nombreViaje.value.text,
         activo: 1,
         gananciaComprasReal: 0,
@@ -204,7 +204,8 @@ void crearViaje(
         fechaInicioViaje: selectedDate.toString());
     trip.coin1Price = double.tryParse(precioM1.value.text);
     trip.coin2Price = double.tryParse(precioM2.value.text);
-    await DB.insertNewTrip(trip);
+    final newId = await DB.insertNewTrip(trip);
+    trip.tripID = newId;
 
     Navigator.pushReplacementNamed(context, '/current_trip_control');
   }

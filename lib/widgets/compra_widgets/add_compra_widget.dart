@@ -9,13 +9,14 @@ _agregarCompra(
     {required bool singleton}) async {
   CompraModel compraAct = CompraModel(
       tripID: trip.tripID,
-      id: (await DB.getLastIDCompra()) + 1,
+      id: 0,
       compraNombre: nombreCompra.value.text,
       cantU: int.parse(cantU.value.text),
       pesoT: double.parse(pesoT.value.text),
       compraPrecio: double.parse(costoM2.value.text),
       ventaCUPXUnidad: double.parse(ventaM1.value.text));
-  await DB.insertNewCompra(compraAct);
+  final newId = await DB.insertNewCompra(compraAct);
+  compraAct.id = newId;
   if (singleton) {
     trip.addCompra(compraAct);
     Navigator.pushReplacementNamed(context, '/update_trip_singleton',

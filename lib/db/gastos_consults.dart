@@ -1,8 +1,10 @@
 import 'package:alforja/models/gasto_model.dart';
 
 class GastoConsults {
-  static Future<void> insertNewGasto(db, GastoModel g) async {
-    db.insert('gasto', g.toMap());
+  static Future<int> insertNewGasto(db, GastoModel g) async {
+    final map = g.toMap();
+    map.remove('id_gasto'); // let AUTOINCREMENT assign the id
+    return await db.insert('gasto', map);
   }
 
   static Future<List<GastoModel>> getGastosTrip(db, int idTrip) async {

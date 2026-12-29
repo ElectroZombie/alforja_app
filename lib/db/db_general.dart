@@ -12,22 +12,118 @@ import 'package:alforja/db/compras_consults.dart';
 import 'package:alforja/db/gastos_consults.dart';
 
 class DB {
+  static const int _dbVersion = 2;
+
+  /// Single source of truth for the schema (used by [_onCreate] for fresh DBs).
+  /// Keep in sync with docs/DB_DESIGN.md.
+  static const List<String> _createStatements = [
+    '''CREATE TABLE viaje (
+         id_viaje INTEGER PRIMARY KEY,
+         nombre_viaje TEXT,
+         activo INTEGER,
+         precio_M1 DOUBLE,
+         precio_M2 DOUBLE,
+         nombre_pais TEXT,
+         fecha_inicio_viaje TEXT,
+         fecha_final_viaje TEXT)''',
+    '''CREATE TABLE compra (
+         id_compra INTEGER PRIMARY KEY AUTOINCREMENT,
+         id_viaje INTEGER,
+         nombre_compra TEXT,
+         peso_total DOUBLE,
+         cant_unidades INTEGER,
+         compra_precio DOUBLE,
+         ventaCUP DOUBLE,
+         FOREIGN KEY (id_viaje) REFERENCES viaje(id_viaje) ON DELETE CASCADE)''',
+    '''CREATE TABLE gasto (
+         id_gasto INTEGER PRIMARY KEY AUTOINCREMENT,
+         id_viaje INTEGER,
+         descripcion_gasto TEXT,
+         gasto_money DOUBLE,
+         FOREIGN KEY (id_viaje) REFERENCES viaje(id_viaje) ON DELETE CASCADE)''',
+    '''CREATE TABLE pais (
+         id_pais INTEGER PRIMARY KEY,
+         nombre_pais TEXT)''',
+    'CREATE TABLE activate (act INTEGER)',
+    'CREATE INDEX IF NOT EXISTS idx_compra_id_viaje ON compra(id_viaje)',
+    'CREATE INDEX IF NOT EXISTS idx_gasto_id_viaje ON gasto(id_viaje)',
+  ];
+
+  static Future<void> _onCreate(Database db, int version) async {
+    for (final sql in _createStatements) {
+      await db.execute(sql);
+    }
+  }
+
+  static Future<void> _onConfigure(Database db) async {
+    await db.execute('PRAGMA foreign_keys = ON');
+  }
+
+  static Future<void> _onUpgrade(
+      Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) {
+      await _migrateToV2(db);
+    }
+  }
+
+  /// v1 -> v2: adds FK constraints + AUTOINCREMENT to compra/gasto and indexes.
+  /// SQLite cannot ALTER TABLE to add constraints, so tables are recreated.
+  static Future<void> _migrateToV2(Database db) async {
+    await db.transaction((txn) async {
+      // Drop orphaned children first so FK enforcement is safe.
+      await txn.execute('DELETE FROM compra WHERE id_viaje NOT IN '
+          '(SELECT id_viaje FROM viaje)');
+      await txn.execute('DELETE FROM gasto WHERE id_viaje NOT IN '
+          '(SELECT id_viaje FROM viaje)');
+
+      await txn.execute('''CREATE TABLE compra_new (
+         id_compra INTEGER PRIMARY KEY AUTOINCREMENT,
+         id_viaje INTEGER,
+         nombre_compra TEXT,
+         peso_total DOUBLE,
+         cant_unidades INTEGER,
+         compra_precio DOUBLE,
+         ventaCUP DOUBLE,
+         FOREIGN KEY (id_viaje) REFERENCES viaje(id_viaje) ON DELETE CASCADE)''');
+      await txn.execute('INSERT INTO compra_new (id_compra, id_viaje, '
+          'nombre_compra, peso_total, cant_unidades, compra_precio, ventaCUP) '
+          'SELECT id_compra, id_viaje, nombre_compra, peso_total, '
+          'cant_unidades, compra_precio, ventaCUP FROM compra');
+      await txn.execute('DROP TABLE compra');
+      await txn.execute('ALTER TABLE compra_new RENAME TO compra');
+
+      await txn.execute('''CREATE TABLE gasto_new (
+         id_gasto INTEGER PRIMARY KEY AUTOINCREMENT,
+         id_viaje INTEGER,
+         descripcion_gasto TEXT,
+         gasto_money DOUBLE,
+         FOREIGN KEY (id_viaje) REFERENCES viaje(id_viaje) ON DELETE CASCADE)''');
+      await txn.execute('INSERT INTO gasto_new (id_gasto, id_viaje, '
+          'descripcion_gasto, gasto_money) '
+          'SELECT id_gasto, id_viaje, descripcion_gasto, gasto_money FROM gasto');
+      await txn.execute('DROP TABLE gasto');
+      await txn.execute('ALTER TABLE gasto_new RENAME TO gasto');
+
+      await txn.execute(
+          'CREATE INDEX IF NOT EXISTS idx_compra_id_viaje ON compra(id_viaje)');
+      await txn.execute(
+          'CREATE INDEX IF NOT EXISTS idx_gasto_id_viaje ON gasto(id_viaje)');
+    });
+
+    final violations = await db.rawQuery('PRAGMA foreign_key_check');
+    if (violations.isNotEmpty) {
+      throw StateError('Foreign key violations after migration: $violations');
+    }
+  }
+
   static Future<Database> _openDB() async {
     if (Platform.isAndroid) {
       return openDatabase(
         join(await getDatabasesPath(), 'tripControl.db'),
-        onCreate: (db, version) async {
-          await db.execute(
-              "CREATE TABLE viaje (id_viaje INTEGER PRIMARY KEY, nombre_viaje TEXT, activo INTEGER, precio_M1 DOUBLE, precio_M2 DOUBLE, nombre_pais TEXT, fecha_inicio_viaje TEXT, fecha_final_viaje TEXT)");
-          await db.execute(
-              "CREATE TABLE compra (id_compra INTEGER PRIMARY KEY, id_viaje INTEGER, nombre_compra TEXT, peso_total DOUBLE, cant_unidades INTEGER, compra_precio DOUBLE, ventaCUP DOUBLE)");
-          await db.execute(
-              "CREATE TABLE gasto (id_gasto INTEGER PRIMARY KEY, id_viaje INTEGER, descripcion_gasto TEXT, gasto_money DOUBLE)");
-          await db.execute(
-              "CREATE TABLE pais (id_pais INTEGER PRIMARY KEY, nombre_pais TEXT)");
-          await db.execute("CREATE TABLE activate (act INTEGER)");
-        },
-        version: 1,
+        onConfigure: _onConfigure,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+        version: _dbVersion,
       );
     }
 
@@ -35,18 +131,10 @@ class DB {
     String dbpath = join(await getDatabasesPath(), 'testdb.db');
     return db.openDatabase(dbpath,
         options: OpenDatabaseOptions(
-          version: 1,
-          onCreate: (db, version) async {
-            await db.execute(
-                "CREATE TABLE viaje (id_viaje INTEGER PRIMARY KEY, nombre_viaje TEXT, activo INTEGER, precio_M1 DOUBLE, precio_M2 DOUBLE, nombre_pais TEXT, fecha_inicio_viaje TEXT, fecha_final_viaje TEXT)");
-            await db.execute(
-                "CREATE TABLE compra (id_compra INTEGER PRIMARY KEY, id_viaje INTEGER, nombre_compra TEXT, peso_total DOUBLE, cant_unidades INTEGER, compra_precio DOUBLE, ventaCUP DOUBLE)");
-            await db.execute(
-                "CREATE TABLE gasto (id_gasto INTEGER PRIMARY KEY, id_viaje INTEGER, descripcion_gasto TEXT, gasto_money DOUBLE)");
-            await db.execute(
-                "CREATE TABLE pais (id_pais INTEGER PRIMARY KEY, nombre_pais TEXT)");
-            await db.execute("CREATE TABLE activate (act INTEGER)");
-          },
+          version: _dbVersion,
+          onConfigure: _onConfigure,
+          onCreate: _onCreate,
+          onUpgrade: _onUpgrade,
         ));
   }
 
@@ -102,9 +190,9 @@ class DB {
 //Consultas de pais
 
 //Consultas de viaje
-  static Future<void> insertNewTrip(TripModel T) async {
+  static Future<int> insertNewTrip(TripModel T) async {
     Database db = await _openDB();
-    TripConsults.insertNewTrip(db, T);
+    return await TripConsults.insertNewTrip(db, T);
   }
 
   static Future<void> updateTrip(TripModel T) async {
@@ -171,9 +259,9 @@ class DB {
   //Consultas de viaje
 
   //Consultas de compras
-  static Future<void> insertNewCompra(CompraModel c) async {
+  static Future<int> insertNewCompra(CompraModel c) async {
     Database db = await _openDB();
-    CompraConsults.insertNewCompra(db, c);
+    return await CompraConsults.insertNewCompra(db, c);
   }
 
   static Future<List<CompraModel>> getComprasTrip(int idTrip) async {
@@ -198,9 +286,9 @@ class DB {
   //Consultas de compras
 
   //Consultas de gastos
-  static Future<void> insertNewGasto(GastoModel g) async {
+  static Future<int> insertNewGasto(GastoModel g) async {
     Database db = await _openDB();
-    GastoConsults.insertNewGasto(db, g);
+    return await GastoConsults.insertNewGasto(db, g);
   }
 
   static Future<List<GastoModel>> getGastosTrip(int idTrip) async {

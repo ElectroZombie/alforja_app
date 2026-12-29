@@ -1,8 +1,10 @@
 import 'package:alforja/models/compra_model.dart';
 
 class CompraConsults {
-  static Future<void> insertNewCompra(db, CompraModel c) async {
-    db.insert('compra', c.toMap());
+  static Future<int> insertNewCompra(db, CompraModel c) async {
+    final map = c.toMap();
+    map.remove('id_compra'); // let AUTOINCREMENT assign the id
+    return await db.insert('compra', map);
   }
 
   static Future<List<CompraModel>> getComprasTrip(db, int idTrip) async {

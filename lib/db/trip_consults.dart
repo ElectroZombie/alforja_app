@@ -7,9 +7,10 @@ import 'package:alforja/models/gasto_model.dart';
 import 'package:alforja/models/trip_model.dart';
 
 class TripConsults {
-  static Future<void> insertNewTrip(db, TripModel T) async {
-    await db.insert("viaje", T.toMap());
-    return;
+  static Future<int> insertNewTrip(db, TripModel T) async {
+    final map = T.toMap();
+    map.remove('id_viaje'); // let SQLite assign the rowid
+    return await db.insert("viaje", map);
   }
 
   static Future<void> updateTrip(Database db, TripModel T) async {

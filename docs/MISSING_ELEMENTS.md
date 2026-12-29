@@ -13,6 +13,7 @@ Accomplished 2026-12-29:
 - Fixed hardcoded `r.nextInt(147)` in `JsonProvider.loadJsons` → now uses `listG.length` with an empty-list guard (removes the `RangeError` crash risk).
 - Added `test/trip_model_test.dart` covering `TripModel.addCompra` / `addGasto` / `deleteGasto` (3 tests; suite now 5 tests, `flutter analyze` clean).
 - Added CI: `.github/workflows/ci.yml` runs `flutter analyze` + `flutter test` on push/PR (Flutter pinned to 3.47.9).
+- DB schema hardened (v2): deduplicated DDL (Android/FFI share one source), FK constraints + `ON DELETE CASCADE` on `compra`/`gasto`, `PRAGMA foreign_keys=ON`, indexes on `id_viaje`, `AUTOINCREMENT` ids, `onUpgrade` v1→2 with orphan cleanup + `foreign_key_check`. See [DB_DESIGN.md](DB_DESIGN.md).
 
 ## High
 
@@ -21,7 +22,6 @@ Accomplished 2026-12-29:
 
 ## Medium
 
-- **DB schema hardening** — no FK constraints/cascades/indexes, no `onUpgrade` (version 1), duplicated DDL for Android vs FFI, manual id allocation. Data-migration risk — decide before implementing. See [DB_DESIGN.md](DB_DESIGN.md) and [AUDIT.md](AUDIT.md).
 - **Accessibility** — no contrast/screen-reader pass; several theme color pairs are low-alpha (see [STYLES.md](STYLES.md)).
 - **Dependency classification** — `sqflite_common_ffi` is a `dev_dependency` imported by shipped code; works due to platform gating but fragile for release builds.
 

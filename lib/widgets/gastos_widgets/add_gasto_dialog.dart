@@ -68,11 +68,12 @@ _agregarGasto(context, TextEditingController gastoDescripcion,
     TextEditingController gastoCosto, TripModel trip,
     {required bool singleton}) async {
   GastoModel gastoAct = GastoModel(
-      id: await DB.getLastIDGasto() + 1,
+      id: 0,
       tripID: trip.tripID,
       gastoDescripcion: gastoDescripcion.value.text,
       gastoMoney: double.parse(gastoCosto.value.text));
-  await DB.insertNewGasto(gastoAct);
+  final newId = await DB.insertNewGasto(gastoAct);
+  gastoAct.id = newId;
   if (singleton) {
     trip.addGasto(gastoAct.gastoMoney);
     Navigator.pushReplacementNamed(context, '/update_trip_singleton',
