@@ -15,12 +15,9 @@ class CountriesConsults {
     }
   }
 
+  /// Returns true when the `pais` table already contains rows.
   static Future<bool> hasCountries(Database db) async {
-    List<Map<String, dynamic>> escMap = await db.query("pais");
-    if (escMap.isEmpty) {
-      return true;
-    } else {
-      return false;
-    }
+    final escMap = await db.query("pais");
+    return escMap.isNotEmpty;
   }
 }

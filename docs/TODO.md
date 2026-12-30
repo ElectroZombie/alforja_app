@@ -14,11 +14,11 @@ Tag completed milestones with semantic-version git tags; do not tag the docs-ini
 - [x] 2026-12-29 — Added `test/trip_model_test.dart` (addCompra/addGasto/deleteGasto); suite now 5 tests, `flutter analyze` clean
 - [x] 2026-12-29 — Added CI (`.github/workflows/ci.yml`): `flutter analyze` + `flutter test` on push/PR, Flutter pinned to 3.47.9
 - [x] 2026-12-29 — DB schema hardened to v2 (Opción 3 completa): deduplicated DDL, FK + `ON DELETE CASCADE`, `PRAGMA foreign_keys=ON`, indexes, `AUTOINCREMENT` ids, `onUpgrade` v1→2 with orphan cleanup + `foreign_key_check`. Widgets now use the id returned by `insertNew*`.
+- [x] 2026-12-29 — Roadmap elements #2-#4: `TripModel` edge-case tests (setCoin1Price/setCoin2Price/deleteCompra, force-unwrap guard), `sqflite_common_ffi` moved to `dependencies`, `CountriesConsults.hasCountries` inverted logic fixed. Suite now 10 tests, `flutter analyze` clean.
 
 ## Unaccomplished
 
 - [ ] Run a Graphify semantic pass (docs/images) and keep the map refreshed per commit (currently AST-only)
 - [ ] Visually confirm user-guide flows and theme contrast against the running app
-- [ ] DB schema hardening: FK constraints/indexes, `onUpgrade` migration path, dedup DDL for Android vs FFI (data-migration risk — decide before implementing)
-- [ ] Address remaining high/medium findings in [AUDIT.md](AUDIT.md) (dependency classification of `sqflite_common_ffi`)
+- [ ] Address remaining findings in [AUDIT.md](AUDIT.md): TripModel `deleteCompra`-to-zero-kilos division edge, `activate` table lacks PK/uniqueness, `hasCountries` naming consistency
 - [ ] Decide on backup/export of local data (currently device-local only)
