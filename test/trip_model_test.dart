@@ -119,7 +119,7 @@ void main() {
     // the force-unwraps (`coin1Price!`, `kilosTotales!`) are the real risk.
   });
 
-  test('setCoin1Price throws when coin1Price is null (force-unwrap risk)', () {
+  test('setCoin1Price is a no-op when coin1Price is null (no crash)', () {
     final t = TripModel(
       tripID: 1,
       tripName: 'Test',
@@ -139,6 +139,8 @@ void main() {
       rentabilidadPorcentual: 0.0,
     );
 
-    expect(() => t.setCoin1Price(50.0), throwsA(isA<Error>()));
+    // Should not throw; it's a safe no-op when coin1Price is null.
+    expect(() => t.setCoin1Price(50.0), returnsNormally);
+    expect(t.coin1Price, isNull);
   });
 }

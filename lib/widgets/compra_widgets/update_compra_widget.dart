@@ -3,6 +3,7 @@ import 'package:alforja/db/db_general.dart';
 import 'package:alforja/models/compra_model.dart';
 import 'package:alforja/models/trip_model.dart';
 import 'package:alforja/widgets/object_widgets/button_widget.dart';
+import 'package:alforja/widgets/object_widgets/error_dialog_widget.dart';
 
 Widget updateCompraDialog(
     context, nombreCompra, cantU, pesoT, costoM2, ventaM1, compra, trip,
@@ -119,14 +120,22 @@ Widget updateCompraDialog(
 _actualizarCompra(context, compra, nombreCompra, cantU, pesoT, costoM2, ventaM1,
     TripModel trip,
     {required bool singleton}) async {
+  final cant = int.tryParse(cantU.value.text);
+  final peso = double.tryParse(pesoT.value.text);
+  final precio = double.tryParse(costoM2.value.text);
+  final venta = double.tryParse(ventaM1.value.text);
+  if (cant == null || peso == null || precio == null || venta == null) {
+    errorDialogWidget("DATOS INVÁLIDOS: revise los campos numéricos", context);
+    return;
+  }
   CompraModel compraAct = CompraModel(
       tripID: compra.tripID,
       id: compra.id,
       compraNombre: nombreCompra.value.text,
-      cantU: int.parse(cantU.value.text),
-      pesoT: double.parse(pesoT.value.text),
-      compraPrecio: double.parse(costoM2.value.text),
-      ventaCUPXUnidad: double.parse(ventaM1.value.text));
+      cantU: cant,
+      pesoT: peso,
+      compraPrecio: precio,
+      ventaCUPXUnidad: venta);
   await DB.updateCompra(compraAct);
   if (singleton) {
     trip.deleteCompra(compra);

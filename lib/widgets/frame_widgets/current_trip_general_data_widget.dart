@@ -4,6 +4,7 @@ import 'package:alforja/models/trip_model.dart';
 import 'package:alforja/utils/text_form_data_model.dart';
 import 'package:alforja/widgets/object_widgets/drop_down_search_widget.dart';
 import 'package:alforja/widgets/object_widgets/modified_list_tile_widget.dart';
+import 'package:alforja/widgets/object_widgets/error_dialog_widget.dart';
 
 import '../../utils/enum_types.dart';
 
@@ -311,7 +312,12 @@ Future<void> updateNombreViaje(
 
 Future<void> updatePrecioM1(
     String precioM1, TripModel trip, context, bool singleton) async {
-  trip.setCoin1Price(double.parse(precioM1));
+  final precio = double.tryParse(precioM1);
+  if (precio == null) {
+    errorDialogWidget("DATOS INVÁLIDOS: precio M1 no es numérico", context);
+    return;
+  }
+  trip.setCoin1Price(precio);
   DB.updateTrip(trip);
   if (singleton) {
     Navigator.pushReplacementNamed(context, '/update_trip_singleton',
@@ -323,7 +329,12 @@ Future<void> updatePrecioM1(
 
 Future<void> updatePrecioM2(
     String precioM2, TripModel trip, context, bool singleton) async {
-  trip.setCoin2Price(double.parse(precioM2));
+  final precio = double.tryParse(precioM2);
+  if (precio == null) {
+    errorDialogWidget("DATOS INVÁLIDOS: precio M2 no es numérico", context);
+    return;
+  }
+  trip.setCoin2Price(precio);
   DB.updateTrip(trip);
   if (singleton) {
     Navigator.pushReplacementNamed(context, '/update_trip_singleton',

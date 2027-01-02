@@ -75,66 +75,104 @@ class TripModel {
   }
 
   void setCoin1Price(double coin) {
-    double gananciaXCoin1 = gananciaComprasReal! * coin1Price!;
+    if (coin1Price == null || gananciaComprasReal == null) return;
+
+    final currentCoin1 = coin1Price!;
+    final currentGanancia = gananciaComprasReal!;
+
+    double gananciaXCoin1 = currentGanancia * currentCoin1;
 
     coin1Price = coin;
-    gananciaComprasReal = gananciaXCoin1 / coin1Price!;
-    gananciaComprasXKilo = gananciaComprasReal! / kilosTotales!;
+    gananciaComprasReal = gananciaXCoin1 / coin;
+
+    if (kilosTotales != null && kilosTotales! > 0) {
+      gananciaComprasXKilo = gananciaComprasReal! / kilosTotales!;
+    }
 
     _actualizarRentabilidad();
   }
 
   void setCoin2Price(double coin) {
-    double gastoXCoin2 = gastoCompras! * coin2Price!;
+    if (gastoCompras == null || coin2Price == null) return;
+
+    final currentGasto = gastoCompras!;
+    final c2 = coin2Price!;
+
+    double gastoXCoin2 = currentGasto * c2;
 
     coin2Price = coin;
-    gastoCompras = gastoXCoin2 / coin2Price!;
-    gastoComprasXKilo = gastoCompras! / kilosTotales!;
+    gastoCompras = gastoXCoin2 / coin;
+
+    if (kilosTotales != null && kilosTotales! > 0) {
+      gastoComprasXKilo = gastoCompras! / kilosTotales!;
+    }
 
     _actualizarRentabilidad();
   }
 
   void _actualizarRentabilidad() {
-    gastoTotal = gastoCompras! + otrosGastos!;
+    final gc = gastoCompras ?? 0.0;
+    final og = otrosGastos ?? 0.0;
+    final gcr = gananciaComprasReal ?? 0.0;
 
-    rentabilidad = gananciaComprasReal! - gastoTotal;
-    rentabilidadXKilo = gananciaComprasXKilo! - gastoComprasXKilo!;
-    rentabilidadPorcentual =
-        ((gananciaComprasReal! - gastoTotal) * 100) / gastoTotal;
+    gastoTotal = gc + og;
+
+    rentabilidad = gcr - gastoTotal;
+    rentabilidadXKilo = (gananciaComprasXKilo ?? 0.0) -
+        (gastoComprasXKilo ?? 0.0);
+
+    if (gastoTotal == 0) {
+      rentabilidadPorcentual = 0;
+    } else {
+      rentabilidadPorcentual = (gcr - gastoTotal) * 100 / gastoTotal;
+    }
   }
 
   void addGasto(double gasto) {
-    otrosGastos = otrosGastos! + gasto;
+    final current = otrosGastos ?? 0.0;
+    otrosGastos = current + gasto;
 
     _actualizarRentabilidad();
   }
 
   void addCompra(CompraModel compra) {
-    gastoCompras = gastoCompras! + compra.compraPrecio / coin2Price!;
+    if (coin2Price == null || coin1Price == null || kilosTotales == null) return;
 
-    gananciaComprasReal = gananciaComprasReal! +
-        (compra.cantU * compra.ventaCUPXUnidad) / coin1Price!;
+    final c2 = coin2Price!;
+    final c1 = coin1Price!;
+
+    gastoCompras = (gastoCompras ?? 0.0) + compra.compraPrecio / c2;
+
+    gananciaComprasReal = (gananciaComprasReal ?? 0.0) +
+        (compra.cantU * compra.ventaCUPXUnidad) / c1;
 
     kilosTotales = kilosTotales! + compra.pesoT;
 
-    gastoComprasXKilo = gastoCompras! / kilosTotales!;
-
-    gananciaComprasXKilo = gananciaComprasReal! / kilosTotales!;
+    if (kilosTotales! > 0) {
+      gastoComprasXKilo = (gastoCompras ?? 0.0) / kilosTotales!;
+      gananciaComprasXKilo = (gananciaComprasReal ?? 0.0) / kilosTotales!;
+    }
 
     _actualizarRentabilidad();
   }
 
   void deleteCompra(CompraModel compra) {
-    gastoCompras = gastoCompras! - compra.compraPrecio / coin2Price!;
+    if (coin2Price == null || coin1Price == null || kilosTotales == null) return;
 
-    gananciaComprasReal = gananciaComprasReal! -
-        (compra.cantU * compra.ventaCUPXUnidad) / coin1Price!;
+    final c2 = coin2Price!;
+    final c1 = coin1Price!;
+
+    gastoCompras = (gastoCompras ?? 0.0) - compra.compraPrecio / c2;
+
+    gananciaComprasReal = (gananciaComprasReal ?? 0.0) -
+        (compra.cantU * compra.ventaCUPXUnidad) / c1;
 
     kilosTotales = kilosTotales! - compra.pesoT;
 
-    gastoComprasXKilo = gastoCompras! / kilosTotales!;
-
-    gananciaComprasXKilo = gananciaComprasReal! / kilosTotales!;
+    if (kilosTotales != null && kilosTotales! > 0) {
+      gastoComprasXKilo = (gastoCompras ?? 0.0) / kilosTotales!;
+      gananciaComprasXKilo = (gananciaComprasReal ?? 0.0) / kilosTotales!;
+    }
 
     _actualizarRentabilidad();
   }

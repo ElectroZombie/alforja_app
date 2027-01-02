@@ -22,3 +22,27 @@ Tag completed milestones with semantic-version git tags; do not tag the docs-ini
 - [ ] Visually confirm user-guide flows and theme contrast against the running app
 - [ ] Address remaining findings in [AUDIT.md](AUDIT.md): TripModel `deleteCompra`-to-zero-kilos division edge, `activate` table lacks PK/uniqueness, `hasCountries` naming consistency
 - [ ] Decide on backup/export of local data (currently device-local only)
+
+## Mejoras propuestas (ver PROPUESTAS_MEJORA.md)
+
+### Críticas (ejecutar primero)
+
+- [ ] #1 Force-unwrap en `TripModel` (`coin1Price!`, `kilosTotales!`, …) puede lanzar `Error` en runtime
+- [ ] #2 División por cero en `_actualizarRentabilidad` cuando `gastoTotal == 0` → `Infinity`/`NaN`
+- [ ] #3 `double.parse`/`int.parse` sin `try/catch` en widgets de compra/viaje → `FormatException`
+- [ ] #4 Tabla `activate` sin `PRIMARY KEY` ni unicidad → `getAct()` lee fila no determinista
+- [ ] #5 `_updateTrip(trip)` llamado dentro de `build()` en `trip_data.dart` → `setState` durante build
+
+### Migración a BLOC
+
+- [ ] Migrar estado reactivo (`provider`/`JsonProvider`) a `flutter_bloc`+`bloc` (`lib/bloc/login_bloc.dart`, `main.dart`, `login.dart`)
+
+### Medias / bajas
+
+- [ ] #6 Lógica duplicada de `endTrip` en `current_trip_control.dart` y `update_trip_singleton.dart`
+- [ ] #7 Verificar CI workflow en GitHub Actions
+- [ ] #8 Estados de carga en `FutureBuilder` de `trip_list.dart`
+- [ ] #9 Alinear versión `pubspec.yaml` (1.5.18) con tags git (v1.5.22)
+- [ ] #10 `id_pais` basado en índice de bucle en `insertCountries`
+- [ ] #11 Internacionalización (i18n/l10n)
+- [ ] #12 Export PDF comentado / sin verificar

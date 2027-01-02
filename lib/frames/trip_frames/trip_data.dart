@@ -15,14 +15,15 @@ class TripData extends StatefulWidget {
 
 class TripDataState extends State<TripData> {
   TripModel data = TripModel.nullTrip();
+  late Future<TripModel> _tripFuture;
 
   void _updateTrip(Future<TripModel> trip) async {
     data = await trip;
     setState(() {});
   }
 
-  _deleteTrip(Future<TripModel> trip, colors) async {
-    data = await trip;
+  _deleteTrip(colors) async {
+    final currentTrip = data;
     await showDialog(
       // ignore: use_build_context_synchronously
       context: context,
@@ -36,7 +37,7 @@ class TripDataState extends State<TripData> {
             TextButton(
                 style: dialogButtonStyleWidget(colors),
                 onPressed: () {
-                  DB.deleteTrip(data.tripID);
+                  DB.deleteTrip(currentTrip.tripID);
                   Navigator.pushNamedAndRemoveUntil(
                       context, '/principal', (route) => false,
                       arguments: true);
@@ -54,8 +55,8 @@ class TripDataState extends State<TripData> {
     );
   }
 
-  _activateTrip(Future<TripModel> trip, ColorScheme colors) async {
-    data = await trip;
+  _activateTrip(ColorScheme colors) async {
+    final currentTrip = data;
 
     await showDialog(
       // ignore: use_build_context_synchronously
@@ -71,7 +72,7 @@ class TripDataState extends State<TripData> {
                 onPressed: () {
                   Navigator.pushReplacementNamed(
                       context, '/update_trip_singleton',
-                      arguments: [data, 0]);
+                      arguments: [currentTrip, 0]);
                 },
                 child: const Text("ACEPTAR")),
             TextButton(
@@ -87,11 +88,16 @@ class TripDataState extends State<TripData> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    Future<TripModel> trip =
+  void initState() {
+    super.initState();
+    _tripFuture =
         ModalRoute.of(context)!.settings.arguments as Future<TripModel>;
+    _updateTrip(_tripFuture);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     var colors = Theme.of(context).colorScheme;
-    _updateTrip(trip);
     return DefaultTabController(
         length: 2,
         child: Scaffold(
@@ -117,7 +123,7 @@ class TripDataState extends State<TripData> {
                       ),
                       PopupMenuItem(
                         child: const Text("ACTIVAR VIAJE"),
-                        onTap: () => _activateTrip(trip, colors),
+                        onTap: () => _activateTrip(colors),
                       ),
                       const PopupMenuItem(
                         height: 10,
@@ -126,7 +132,7 @@ class TripDataState extends State<TripData> {
                       ),
                       PopupMenuItem(
                         child: const Text("ELIMINAR VIAJE"),
-                        onTap: () => _deleteTrip(trip, colors),
+                        onTap: () => _deleteTrip(colors),
                       ),
                     ];
                   },

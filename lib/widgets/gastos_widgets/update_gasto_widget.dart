@@ -3,6 +3,7 @@ import 'package:alforja/db/db_general.dart';
 import 'package:alforja/models/gasto_model.dart';
 import 'package:alforja/models/trip_model.dart';
 import 'package:alforja/widgets/object_widgets/button_widget.dart';
+import 'package:alforja/widgets/object_widgets/error_dialog_widget.dart';
 
 Widget updateGastoDialog(
     context, GastoModel gasto, gastoDescripcion, gastoCosto, trip, singleton) {
@@ -71,11 +72,16 @@ _actualizarGasto(
     TextEditingController gastoCosto,
     TripModel trip,
     singleton) async {
+  final gastoMoney = double.tryParse(gastoCosto.value.text);
+  if (gastoMoney == null) {
+    errorDialogWidget("DATOS INVÁLIDOS: revise el monto del gasto", context);
+    return;
+  }
   GastoModel gastoAct = GastoModel(
       id: gasto.id,
       tripID: gasto.tripID,
       gastoDescripcion: gastoDescripcion.value.text,
-      gastoMoney: double.parse(gastoCosto.value.text));
+      gastoMoney: gastoMoney);
   await DB.updateGasto(gastoAct);
   if (singleton) {
     trip.deleteGasto(gasto.gastoMoney);

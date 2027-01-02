@@ -3,11 +3,11 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // ignore: depend_on_referenced_packages
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'providers/json_provider.dart';
+import 'bloc/login_bloc.dart';
 
 import 'package:alforja/db/initialize_db.dart';
 import 'package:alforja/frames/calculator.dart';
@@ -88,8 +88,9 @@ class MainApp extends StatelessWidget {
             const UpdateTripSingleton(),
         '/trip_data': (BuildContext context) => const TripData(),
         '/trip_list': (BuildContext context) => const TripList(),
-        '/login': (BuildContext context) => ChangeNotifierProvider(
-            create: (context) => JsonProvider(), child: const Login())
+        '/login': (BuildContext context) => BlocProvider(
+            create: (context) => LoginBloc()..add(LoginLoadJsons()),
+            child: const Login())
       },
     );
   }

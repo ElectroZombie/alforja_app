@@ -162,13 +162,18 @@ void save(
       cambioM2.text.isEmpty) {
     errorDialogWidget("DEBE RELLENAR TODOS LOS CAMPOS", context);
   } else {
+    final cant = int.tryParse(cantU.text);
+    final peso = double.tryParse(pesoT.text);
+    final pago = double.tryParse(pagoM2.text);
+    final precio = double.tryParse(precioM1.text);
+    final cambio1 = double.tryParse(cambioM1.text);
+    final cambio2 = double.tryParse(cambioM2.text);
+    if (cant == null || peso == null || pago == null || precio == null || cambio1 == null || cambio2 == null) {
+      errorDialogWidget("DATOS INVÁLIDOS: revise los campos numéricos", context);
+      return;
+    }
     Tuple t = calculoRentabilidad(
-        int.parse(cantU.text),
-        double.parse(pesoT.text),
-        double.parse(pagoM2.text),
-        double.parse(precioM1.text),
-        double.parse(cambioM1.text),
-        double.parse(cambioM2.text));
+        cant, peso, pago, precio, cambio1, cambio2);
     callbackCalculate(t.T, t.K.T, t.K.K);
   }
 }

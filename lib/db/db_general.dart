@@ -12,7 +12,7 @@ import 'package:alforja/db/compras_consults.dart';
 import 'package:alforja/db/gastos_consults.dart';
 
 class DB {
-  static const int _dbVersion = 2;
+  static const int _dbVersion = 3;
 
   /// Single source of truth for the schema (used by [_onCreate] for fresh DBs).
   /// Keep in sync with docs/DB_DESIGN.md.
@@ -44,7 +44,9 @@ class DB {
     '''CREATE TABLE pais (
          id_pais INTEGER PRIMARY KEY,
          nombre_pais TEXT)''',
-    'CREATE TABLE activate (act INTEGER)',
+    '''CREATE TABLE activate (
+         id INTEGER PRIMARY KEY CHECK (id = 1),
+         act INTEGER CHECK (act IN (0, 1)))''',
     'CREATE INDEX IF NOT EXISTS idx_compra_id_viaje ON compra(id_viaje)',
     'CREATE INDEX IF NOT EXISTS idx_gasto_id_viaje ON gasto(id_viaje)',
   ];
@@ -63,6 +65,9 @@ class DB {
       Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
       await _migrateToV2(db);
+    }
+    if (oldVersion < 3) {
+      await _migrateToV3(db);
     }
   }
 
@@ -116,6 +121,24 @@ class DB {
     }
   }
 
+  /// v2 -> v3: activates table gets a fixed PK (id=1) so only one row can exist.
+  /// Keeps the first row's act value; removes any duplicates.
+  static Future<void> _migrateToV3(Database db) async {
+    await db.transaction((txn) async {
+      // Keep the first act value, delete duplicates.
+      await txn.execute('''CREATE TABLE activate_new (
+         id INTEGER PRIMARY KEY CHECK (id = 1),
+         act INTEGER CHECK (act IN (0, 1)))''');
+      await txn.execute(
+          'INSERT OR IGNORE INTO activate_new (id, act) SELECT 1, act FROM activate LIMIT 1');
+      // If no row exists, insert default act=0.
+      await txn.execute(
+          'INSERT INTO activate_new (id, act) SELECT 1, 0 WHERE NOT EXISTS (SELECT 1 FROM activate_new)');
+      await txn.execute('DROP TABLE activate');
+      await txn.execute('ALTER TABLE activate_new RENAME TO activate');
+    });
+  }
+
   static Future<Database> _openDB() async {
     if (Platform.isAndroid) {
       return openDatabase(
@@ -152,12 +175,8 @@ class DB {
   static Future<void> activate(bool act) async {
     Database db = await _openDB();
     int e = act == true ? 1 : 0;
-    List<Map<String, dynamic>> Q = await db.query("activate");
-    if (Q.isEmpty) {
-      await db.insert("activate", {'act': e});
-    } else {
-      await db.rawUpdate("UPDATE activate SET act = ?", [e]);
-    }
+    await db.rawInsert(
+        'INSERT OR REPLACE INTO activate (id, act) VALUES (1, ?)', [e]);
   }
 
   static Future<bool> getAct() async {
